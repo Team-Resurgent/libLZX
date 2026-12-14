@@ -2012,6 +2012,22 @@ int lzx_compress_next_block(ENCODER_CONTEXT* context, const uint8_t** src, uint3
     return result;
 }
 
+uint32_t lzx_compress_bound(uint32_t src_size) {
+    uint64_t chunks;
+    uint64_t bytes;
+
+    if (src_size == 0)
+        return 1;
+
+    /* One framed chunk per 32KiB. Each chunk's bitstream is capped at
+       LZX_OUTPUT_SIZE, plus the 4-byte LZX_BLOCK header. */
+    chunks = ((uint64_t)src_size + LZX_CHUNK_SIZE - 1) / LZX_CHUNK_SIZE;
+    bytes = chunks * ((uint64_t)sizeof(LZX_BLOCK) + LZX_OUTPUT_SIZE);
+    if (bytes > 0xffffffffu)
+        return 0xffffffffu;
+    return (uint32_t)bytes;
+}
+
 int lzx_compress(const uint8_t* src, const uint32_t src_size, uint8_t** dest, uint32_t* compressed_size) {
     const uint8_t* src_ptr = NULL;
     ENCODER_CONTEXT* context = NULL;
@@ -2020,9 +2036,10 @@ int lzx_compress(const uint8_t* src, const uint32_t src_size, uint8_t** dest, ui
     uint32_t total_compressed_size = 0;
     int result = 0;
 
-    // Allocate a buffer if one was not provided
+    // Allocate a buffer if one was not provided. Compressed output is larger
+    // than the input when a chunk does not shrink by more than its header.
     if (*dest == NULL) {
-        *dest = (uint8_t*)malloc(src_size);
+        *dest = (uint8_t*)malloc(lzx_compress_bound(src_size));
         if (*dest == NULL) {
             result = LZX_ERROR_OUT_OF_MEMORY;
             goto Cleanup;

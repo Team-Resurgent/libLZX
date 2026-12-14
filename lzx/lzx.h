@@ -236,10 +236,16 @@ int lzx_compress_next_block(ENCODER_CONTEXT* context, const uint8_t** src, uint3
 /* Flush lzx encoder */
 void lzx_flush_compression(ENCODER_CONTEXT* context);
 
+/* Bytes required to hold the worst-case compressed form of src_size bytes,
+   including the per-chunk headers. A preallocated dest passed to lzx_compress
+   must be at least this large. */
+uint32_t lzx_compress_bound(uint32_t src_size);
+
 /* Compress the input buffer block by block into the output buffer
  src: Input buffer
  src_size: Input buffer size
- dest: Address of the output buffer. pre-allocate or null buffer
+ dest: Address of the output buffer. Preallocate at least lzx_compress_bound(src_size)
+       bytes, or pass NULL and this function allocates that bound.
  compressed_size: Returns the compressed size
  returns 0 on SUCCESS, otherwise LZX_ERROR */
 int lzx_compress(const uint8_t* src, const uint32_t src_size, uint8_t** dest, uint32_t* compressed_size);

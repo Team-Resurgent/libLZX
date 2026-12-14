@@ -57,6 +57,11 @@ Cleanup:
     return result;
 }
 
+uint32_t CompressBound(uint32_t src_size)
+{
+    return lzx_compress_bound(src_size);
+}
+
 int Compress(const uint8_t* src, const uint32_t src_size, uint8_t* dest, uint32_t* compressed_size)
 {
     const uint8_t* src_ptr = NULL;
