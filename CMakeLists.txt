@@ -9,4 +9,7 @@ endif()
 
 include_directories(lzx)
 
+set(LZX_OUTPUT_NAME "LZX" CACHE STRING "Shared library base name, before the platform prefix and suffix")
+
 add_library(LZX SHARED main.cpp lzx/lzx_decoder.c lzx/lzx_encoder.c)
+set_target_properties(LZX PROPERTIES OUTPUT_NAME "${LZX_OUTPUT_NAME}")

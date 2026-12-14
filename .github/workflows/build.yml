@@ -14,10 +14,18 @@ jobs:
             build_target: win-x64
             build_path: \build\
             artifact_path: \build\Release\libLZX.dll
+          - os: windows-11-arm
+            build_target: win-arm64
+            build_path: \build\
+            artifact_path: \build\Release\libLZX-win-arm64.dll
           - os: ubuntu-latest
             build_target: linux-x64
             build_path: /build/
             artifact_path: /build/libLZX.so
+          - os: ubuntu-24.04-arm
+            build_target: linux-arm64
+            build_path: /build/
+            artifact_path: /build/libLZX-linux-arm64.so
           - os: macos-latest
             build_target: osx
             build_path: /build/
@@ -31,9 +39,17 @@ jobs:
         if: matrix.build_target == 'win-x64'
         run: cmake -S . -B '${{github.workspace}}${{ matrix.build_path }}' -G "Visual Studio 17 2022" -A x64
 
+      - name: Configure Windows ARM64
+        if: matrix.build_target == 'win-arm64'
+        run: cmake -S . -B '${{github.workspace}}${{ matrix.build_path }}' -G "Visual Studio 18 2026" -A ARM64 -DLZX_OUTPUT_NAME=LZX-win-arm64
+
       - name: Configure Linux
         run: cmake -B '${{github.workspace}}${{ matrix.build_path }}' -DCMAKE_C_FLAGS="-m64"  -DCMAKE_CXX_FLAGS="-m64"
         if: matrix.build_target == 'linux-x64'
+
+      - name: Configure Linux ARM64
+        if: matrix.build_target == 'linux-arm64'
+        run: cmake -B '${{github.workspace}}${{ matrix.build_path }}' -DLZX_OUTPUT_NAME=LZX-linux-arm64
 
       - name: Configure OSX
         run: cmake -B '${{github.workspace}}${{ matrix.build_path }}' -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
